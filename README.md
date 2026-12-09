@@ -5,7 +5,7 @@
 Three collaborating AI agents (**Mastermind**, **Workhorse**, and **Devil's Advocate**) team up to turn raw event inputs into a clash-free, budget-reconciled, stress-tested, ready-to-use event plan.
 
 - **Live Demo (Netlify):** https://agent-trio-syntax-squad.netlify.app
-- **GitHub Repository:** `https://github.com/<your-username>/agent-trio-event-planner` _(update after pushing)_
+- **GitHub Repository:** https://github.com/snehakalyankar26-del/Agent-Trio-Event-Planner
 
 ---
 
