@@ -57,21 +57,26 @@ flowchart LR
 │   ├── agents/
 │   │   ├── prompts.ts            # Isolated system/user prompts + <user_data> injection guards
 │   │   ├── llmProvider.ts        # Gemini / Anthropic / OpenAI interface, 30s timeout + retry
-│   │   ├── demoEngine.ts         # Deterministic 3-agent demo/fallback engine
+│   │   ├── demoTemplates.ts      # Event templates & safeguard rules for demo/fallback mode
+│   │   ├── demoEngine.ts         # Deterministic 3-agent demo/fallback builder
+│   │   ├── planAssembler.ts      # Execution wave grouping, budget/schedule safety invariants
 │   │   ├── orchestrator.ts       # Mastermind -> parallel Workhorse -> Devil's Advocate (max 3)
-│   │   └── __tests__/orchestrator.test.ts
+│   │   └── __tests__/
 │   ├── components/
+│   │   ├── tabs/                 # SchedulePanel, BudgetPanel, ChecklistPanel, AgentLogPanel, SeverityBadge
 │   │   ├── Header.tsx            # Semantic header, skip link, mode badge, theme toggle
-│   │   ├── EventForm.tsx         # Accessible form, inline ARIA errors, 3 demo scenarios
+│   │   ├── DemoScenariosBar.tsx  # One-click hackathon demo scenarios
+│   │   ├── FieldError.tsx        # Reusable ARIA inline validation message
+│   │   ├── EventForm.tsx         # Accessible form with debounced Zod validation
 │   │   ├── AgentTimeline.tsx     # Live collaboration timeline + aria-live announcer
-│   │   ├── BudgetChart.tsx       # Code-split SVG donut + bar visualization
-│   │   ├── PlanTabs.tsx          # WAI-ARIA tabs (Schedule, Budget, Checklist, Agent Log)
+│   │   ├── BudgetChart.tsx       # Code-split SVG donut + progressbar visualization
+│   │   ├── PlanTabs.tsx          # WAI-ARIA tablist controller
 │   │   ├── ExportToolbar.tsx     # Lazy PDF export, Print, Copy Text / JSON
 │   │   ├── PlanSkeleton.tsx      # Loading skeleton state
 │   │   ├── ErrorBanner.tsx       # Accessible error alert + Retry button
 │   │   └── EmptyState.tsx        # Initial agent explainer cards
 │   ├── hooks/                    # useEventPlanner, useTheme, useDebouncedValue
-│   ├── lib/                      # schemas.ts, planChecks.ts, format.ts, cache.ts, exportPlan.ts
+│   ├── lib/                      # schemas.ts, formValidation.ts, planChecks.ts, format.ts, cache.ts, exportPlan.ts
 │   └── types/event.ts            # Strict TypeScript domain interfaces
 ├── netlify.toml                  # Build config, /api/* redirects, CSP & security headers
 ├── .env.example                  # Documented server-only env template

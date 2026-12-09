@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handlePlanEventRequest } from '../plan-event';
+import handler, { handlePlanEventRequest } from '../plan-event';
 import { createRateLimiter } from '../rateLimit';
 import type { LLMProvider } from '../../../src/agents/llmProvider';
 
@@ -137,5 +137,48 @@ describe('Netlify Serverless Function: plan-event', () => {
     const text = await res.text();
     expect(res.status).toBe(200); // Graceful fallback to deterministic demo engine
     expect(text).not.toContain(secretKey);
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(res.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+  });
+
+  it('rejects oversized Content-Length header, prunes expired rate-limit buckets, and runs default handler', async () => {
+    const oversizedHeaderReq = new Request('https://example.netlify.app/api/plan-event', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': '50000',
+        'x-forwarded-for': '198.51.100.99, 10.0.0.1',
+      },
+      body: JSON.stringify({ eventType: 'Workshop', date: '2026-12-20', budget: 1000, guests: 10 }),
+    });
+
+    const res413 = await handlePlanEventRequest(oversizedHeaderReq, {
+      rateLimiter: createRateLimiter(10, 60_000),
+      referenceDate: REF_TODAY,
+    });
+    expect(res413.status).toBe(413);
+
+    // Exercise rate limiter pruning (>500 expired buckets) and reset
+    const limiter = createRateLimiter(5, 1000);
+    for (let i = 0; i < 510; i += 1) {
+      limiter.check(`10.0.${Math.floor(i / 255)}.${i % 255}`, 1000);
+    }
+    expect(limiter.check('10.1.1.1', 3000).allowed).toBe(true);
+    limiter.reset();
+    expect(limiter.check('10.0.0.1', 3000).remaining).toBe(4);
+
+    // Default Netlify export handler
+    const futureReq = new Request('https://example.netlify.app/api/plan-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.50' },
+      body: JSON.stringify({
+        eventType: 'Workshop',
+        date: '2099-12-25',
+        budget: 25000,
+        guests: 40,
+      }),
+    });
+    const handlerRes = await handler(futureReq);
+    expect(handlerRes.status).toBe(200);
   });
 });

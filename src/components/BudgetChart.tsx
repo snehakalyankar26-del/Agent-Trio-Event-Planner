@@ -113,7 +113,14 @@ const BudgetChart = memo(function BudgetChart({ items, totalBudget }: BudgetChar
                 {formatINR(slice.amount)} ({slice.percentage}%)
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div
+              role="progressbar"
+              aria-label={`${slice.category} budget share`}
+              aria-valuenow={Math.round(slice.percentage)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+            >
               <div
                 className="h-full rounded-full"
                 style={{

@@ -137,4 +137,53 @@ describe('App UI, Accessibility & Interactive Flows', () => {
       'true',
     );
   });
+
+  it('submits custom form with optional fields, uses 200 API response, and hits session cache on repeat', async () => {
+    const user = userEvent.setup();
+    const { runAgentTrio } = await import('../../agents/orchestrator');
+    const mockPlan = await runAgentTrio(
+      {
+        eventType: 'Corporate Meetup',
+        date: '2099-12-25',
+        budget: 40000,
+        guests: 50,
+        venueType: 'Conference Room',
+        startTime: '10:30',
+        specialNotes: 'Vegan snacks required',
+      },
+      { provider: null, referenceDate: '2026-12-09' },
+    );
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({ plan: mockPlan }), { status: 200 }))
+      .mockRejectedValueOnce(new Error('Network offline'));
+
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText(/event type/i), 'Corporate Meetup');
+    const dateEl = screen.getByLabelText(/event date/i);
+    await user.clear(dateEl);
+    await user.type(dateEl, '2099-12-25');
+    const budgetEl = screen.getByLabelText(/total budget/i);
+    await user.clear(budgetEl);
+    await user.type(budgetEl, '40000');
+    const guestsEl = screen.getByLabelText(/guests/i);
+    await user.clear(guestsEl);
+    await user.type(guestsEl, '50');
+    await user.selectOptions(screen.getByLabelText(/venue type/i), 'Conference Room');
+    await user.type(screen.getByLabelText(/special notes/i), 'Vegan snacks required');
+
+    await user.click(screen.getByRole('button', { name: /run agent trio planner/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /corporate meetup/i })).toBeInTheDocument();
+    });
+
+    // Repeat identical submission -> served from session cache (no extra fetch!)
+    await user.click(screen.getByRole('button', { name: /run agent trio planner/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/session cached/i)).toBeInTheDocument();
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
 });
