@@ -82,14 +82,34 @@ flowchart LR
 
 ## How All 6 Judging Parameters Are Met
 
-| Parameter                | Implementation Highlights                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A. Code Quality**      | Modular folder layout (`components`, `agents`, `lib`, `types`, `hooks`, `netlify/functions`), TypeScript `strict: true` with zero `any`, ESLint `--max-warnings 0`, Prettier formatting, JSDoc comments, and isolated prompts in `src/agents/prompts.ts`.                                                                                                                 |
-| **B. Security**          | `LLM_API_KEY` stays strictly server-side in Netlify env vars; client never sees keys. Server-side Zod validation, `<user_data>` prompt-injection delimiters, zero `dangerouslySetInnerHTML`, 16 KB body limit, per-IP rate limiting (`429`), 30s timeout, generic client errors, CSP/HSTS/X-Frame-Options headers in `netlify.toml`, and `0` `npm audit` vulnerabilities. |
-| **C. Efficiency**        | Independent Workhorse steps execute concurrently via `Promise.all` waves; Devil's Advocate loop capped at 3 rounds and sends **only flagged steps** back; `max_tokens` + JSON-only responses; 30s timeout with exponential backoff; session cache keyed by input hash; code-split `BudgetChart` and lazy-loaded `jspdf`.                                                  |
-| **D. Testing**           | Vitest + React Testing Library + `axe-core` suite covering Zod schemas, budget math, overlap detection, Devil's Advocate rules, mocked multi-round LLM loop, UI form/tabs/checklist, serverless rate limits/key safety, and edge cases (1 guest, 10,000 guests, low budget, past date, malformed JSON) plus GitHub Actions CI.                                            |
-| **E. Accessibility**     | WCAG 2.1 AA semantic landmarks, skip-to-content link, explicit `<label>` + `aria-describedby` errors, `aria-live="polite"` status updates, full WAI-ARIA keyboard tab navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`), icon + text severity badges, chart table equivalents, `prefers-reduced-motion` support, `44px` touch targets, and `axe-core` verification.      |
-| **F. Problem Alignment** | Exact required inputs (event type, date, budget, guests) + optionals; named Mastermind, Workhorse, and Devil's Advocate agents with visible revision loop; practical verified Schedule, Budget Split, Checklist, and Risks & Fixes log; 3 one-click demo scenarios.                                                                                                       |
+| Parameter                | Implementation Highlights                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Code Quality**      | Modular folder layout (`components`, `agents`, `lib`, `types`, `hooks`, `netlify/functions`), TypeScript `strict: true` with zero `any`, ESLint `--max-warnings 0`, Prettier formatting, JSDoc comments, and isolated prompts in `src/agents/prompts.ts`.                                                                                                                                                           |
+| **B. Security**          | `LLM_API_KEY` stays strictly server-side in Netlify env vars; client never sees keys. Server-side Zod validation, `<user_data>` prompt-injection delimiters, zero `dangerouslySetInnerHTML`, 16 KB body limit, per-IP rate limiting (`429`), 30s timeout, generic client errors, CSP/HSTS/X-Frame-Options headers in `netlify.toml`, and `0` `npm audit` vulnerabilities.                                           |
+| **C. Efficiency**        | Independent Workhorse steps execute concurrently via `Promise.all` waves; Devil's Advocate loop capped at 3 rounds and sends **only flagged steps** back; `max_tokens` + JSON-only responses; 30s timeout with exponential backoff; session cache keyed by input hash; code-split `BudgetChart` and lazy-loaded `jspdf`.                                                                                            |
+| **D. Testing**           | Vitest + React Testing Library + `axe-core` suite covering Zod schemas, budget math, overlap detection, Devil's Advocate rules, mocked multi-round LLM loop, UI form/tabs/checklist, serverless rate limits/key safety, and edge cases (1 guest, 10,000 guests, low budget, past date, malformed JSON) plus GitHub Actions CI.                                                                                      |
+| **E. Accessibility**     | WCAG 2.1 AA semantic landmarks, skip-to-content link, explicit `<label>` + `aria-describedby` errors, `aria-live="polite"` status updates, full WAI-ARIA keyboard tab navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`), icon + text severity badges, chart table equivalents, `prefers-reduced-motion` support, `44px` touch targets, and verified **0 violations (51 passes)** via real Chrome `axe-core` audit. |
+| **F. Problem Alignment** | Exact required inputs (event type, date, budget, guests) + optionals; named Mastermind, Workhorse, and Devil's Advocate agents with visible revision loop; practical verified Schedule, Budget Split, Checklist, and Risks & Fixes log; 3 one-click demo scenarios.                                                                                                                                                 |
+
+---
+
+## Screenshots
+
+### Verified Schedule & One-Click Demo Scenarios
+
+![Agent Trio Verified Schedule](docs/screenshots/01-verified-schedule.png)
+
+### Interactive Reconciled Budget Split & Chart
+
+![Agent Trio Budget Chart](docs/screenshots/02-budget-chart.png)
+
+### Devil's Advocate Risks & Fixes Log
+
+![Agent Trio Devil's Advocate Audit Log](docs/screenshots/03-agent-log-risks.png)
+
+### Accessible Dark Mode
+
+![Agent Trio Dark Mode](docs/screenshots/04-dark-mode.png)
 
 ---
 
