@@ -130,7 +130,7 @@ npm audit              # Zero known vulnerabilities
 
 1. **Push to GitHub:**
    ```bash
-   git remote add origin https://github.com/<your-username>/agent-trio-event-planner.git
+   git remote add origin https://github.com/snehakalyankar26-del/Agent-Trio-Event-Planner.git
    git branch -M main
    git push -u origin main
    ```
@@ -151,4 +151,4 @@ npm audit              # Zero known vulnerabilities
    npx netlify-cli deploy --prod
    ```
 4. **Verify Live Site:**
-   - Open your Netlify URL, click **"College Tech Fest"**, confirm the Live Agent Activity timeline displays Mastermind → Workhorse → Devil's Advocate rounds, and test PDF download + Copy JSON.
+   - Open https://agent-trio-syntax-squad.netlify.app, click **"College Tech Fest"**, confirm the Live Agent Activity timeline displays Mastermind → Workhorse → Devil's Advocate rounds, and test PDF download + Copy JSON.
