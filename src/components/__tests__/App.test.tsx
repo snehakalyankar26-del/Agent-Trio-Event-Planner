@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
+import * as exportPlanModule from '../../lib/exportPlan';
 import App from '../../App';
 
 describe('App UI, Accessibility & Interactive Flows', () => {
@@ -121,6 +122,13 @@ describe('App UI, Accessibility & Interactive Flows', () => {
     await user.click(screen.getByRole('button', { name: /copy text/i }));
     await user.click(screen.getByRole('button', { name: /copy json/i }));
     expect(writeTextMock).toHaveBeenCalledTimes(2);
+
+    const pdfSpy = vi.spyOn(exportPlanModule, 'exportPlanAsPdf').mockResolvedValueOnce(undefined);
+    const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {});
+    await user.click(screen.getByRole('button', { name: /download pdf/i }));
+    await user.click(screen.getByRole('button', { name: /print/i }));
+    expect(pdfSpy).toHaveBeenCalledTimes(1);
+    expect(printSpy).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('tab', { name: /checklist/i }));
     await user.selectOptions(screen.getByLabelText(/filter:/i), 'high');
